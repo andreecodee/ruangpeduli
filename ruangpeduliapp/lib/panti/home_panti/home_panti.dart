@@ -1,34 +1,8 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:speech_to_text/speech_to_text.dart';
 import 'package:ruangpeduliapp/panti/keuangan_panti.dart';
 import 'package:ruangpeduliapp/panti/inventory_panti.dart';
 import 'package:ruangpeduliapp/panti/profile_panti/profile_panti.dart';
 import 'package:ruangpeduliapp/panti/home_panti/home_berita_panti.dart';
-import 'package:ruangpeduliapp/data/content_api.dart';
-import 'package:ruangpeduliapp/data/profile_api.dart';
-
-void main() {
-  runApp(const MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Panti App',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFF28C9F)),
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF5F5F5),
-      ),
-      home: const HomePanti(userId: null, pantiId: null),
-    );
-  }
-}
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -37,14 +11,65 @@ const Color kPinkDark = Color(0xFFE5728A);
 const Color kCardBg = Colors.white;
 const double kRadius = 20.0;
 
+// ─── Data Model ──────────────────────────────────────────────────────────────
+
+class NewsItem {
+  final String title;
+  final String date;
+  final String imageUrl;
+  final String authorName;
+  final String pantiName;
+  final String body;
+
+  const NewsItem({
+    required this.title,
+    required this.date,
+    required this.imageUrl,
+    required this.authorName,
+    required this.pantiName,
+    required this.body,
+  });
+}
+
+final List<NewsItem> _dummyNews = [
+  NewsItem(
+    title: 'Mahasiswa dan Pemuda Gelar Kerja Bakti di Panti Asuhan Kasih Mulia',
+    date: '12 Februari 2026',
+    imageUrl: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=800&q=80',
+    authorName: 'Mawar Lestari',
+    pantiName: 'Panti Kasih Mulia',
+    body: 'Sejumlah mahasiswa dari Universitas , bersama komunitas pemuda lokal menggelar kegiatan kerja bakti di Panti Asuhan Kasih Mulia, Tangerang. Acara ini bertujuan untuk menciptakan lingkungan yang bersih, nyaman, serta menumbuhkan semangat kepedulian sosial di kalangan generasi muda.\n\nRangkaian Kegiatan:\nKerja bakti dimulai sejak pukul 07.00 pagi. Para peserta dibagi ke dalam beberapa kelompok dengan tugas berbeda, seperti:\nMembersihkan lingkungan: halaman, taman, dan area bermain anak-anak.\nPerbaikan fasilitas: mengecat dinding ruang belajar, memperbaiki meja dan kursi, serta merapikan kamar tidur.\nDekorasi kreatif: membuat mural edukatif di dinding ruang belajar untuk menambah semangat anak-anak saat belajar.\nInteraksi sosial: mengadakan permainan edukatif, sesi membaca bersama, dan berbagi cerita motivasi.\n\nSelain itu, mahasiswa juga mengadakan mini-workshop tentang kebersihan diri dan pentingnya menjaga lingkungan. Anak-anak panti terlihat antusias mengikuti setiap kegiatan, bahkan beberapa di antaranya ikut membantu para mahasiswa dalam menyelesaikan tugas-tugas ringan.',
+  ),
+  NewsItem(
+    title: 'Kegiatan Sosial Bersama Anak-Anak Panti',
+    date: '10 Februari 2026',
+    imageUrl: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&q=80',
+    authorName: 'Budi Santoso',
+    pantiName: 'Panti Kasih Mulia',
+    body: 'Program kegiatan sosial memberikan kesempatan kepada anak-anak panti untuk mengasah keterampilan mereka melalui berbagai aktivitas menarik dan edukatif. Kegiatan ini dirancang untuk meningkatkan kepercayaan diri dan kemampuan sosial anak-anak.',
+  ),
+  NewsItem(
+    title: 'Donasi Buku untuk Perpustakaan Panti',
+    date: '8 Februari 2026',
+    imageUrl: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=800&q=80',
+    authorName: 'Siti Nurhaliza',
+    pantiName: 'Panti Kasih Mulia',
+    body: 'Sebuah gerakan donasi buku berhasil mengumpulkan ratusan buku untuk perpustakaan panti asuhan di wilayah Tangerang. Koleksi buku mencakup berbagai genre mulai dari cerita anak, dongeng, hingga buku pengetahuan umum yang bermanfaat untuk pengembangan literasi anak-anak panti.',
+  ),
+  NewsItem(
+    title: 'Pelatihan Keterampilan untuk Anak Panti',
+    date: '5 Februari 2026',
+    imageUrl: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&q=80',
+    authorName: 'Ahmad Rifai',
+    pantiName: 'Panti Kasih Mulia',
+    body: 'Program pelatihan keterampilan memberikan kesempatan kepada anak-anak panti untuk belajar berbagai macam keterampilan praktis yang dapat membuka peluang kerja di masa depan. Pelatihan mencakup bidang kerajinan tangan, teknologi dasar, dan keterampilan hidup sehari-hari.',
+  ),
+];
 
 // ─── Main Page ───────────────────────────────────────────────────────────────
 
 class HomePanti extends StatefulWidget {
-  final int? userId;
-  final int? pantiId;
-
-  const HomePanti({super.key, required this.userId, required this.pantiId});
+  const HomePanti({super.key});
 
   @override
   State<HomePanti> createState() => _HomePantiState();
@@ -53,100 +78,9 @@ class HomePanti extends StatefulWidget {
 class _HomePantiState extends State<HomePanti> {
   int _selectedIndex = 0;
   final TextEditingController _searchController = TextEditingController();
-  String? _profilePictureUrl;
-
-  List<BeritaModel> _beritas = [];
-  bool _loading = true;
-  String? _error;
-  Timer? _debounce;
-
-  final SpeechToText _stt = SpeechToText();
-  bool _sttReady = false;
-  bool _listening = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _fetchBeritas();
-    _searchController.addListener(_onSearchChanged);
-    _stt.initialize(
-      onStatus: (status) {
-        if (status == 'done' || status == 'notListening') {
-          if (mounted) setState(() => _listening = false);
-        }
-      },
-      onError: (error) {
-        if (mounted) setState(() => _listening = false);
-      },
-    ).then((ok) { if (mounted) setState(() => _sttReady = ok); });
-    if (widget.pantiId != null) {
-      ProfileApi().fetchPantiProfile(widget.pantiId!).then((profile) {
-        if (mounted) setState(() => _profilePictureUrl = profile.profilePicture);
-      }).catchError((_) {});
-    }
-  }
-
-  void _onSearchChanged() {
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 500), () {
-      _fetchBeritas(search: _searchController.text.trim());
-    });
-  }
-
-  Future<void> _fetchBeritas({String? search}) async {
-    if (!mounted) return;
-    setState(() { _loading = true; _error = null; });
-    try {
-      final result = await ContentApi().fetchBeritas(
-        search: search?.isNotEmpty == true ? search : null,
-      );
-      if (mounted) setState(() { _beritas = result; _loading = false; });
-    } catch (e) {
-      if (mounted) setState(() { _error = e.toString(); _loading = false; });
-    }
-  }
-
-  Future<void> _toggleMic() async {
-    if (!_sttReady) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Mikrofon tidak tersedia di perangkat ini')),
-      );
-      return;
-    }
-    if (_listening) {
-      await _stt.stop();
-      setState(() => _listening = false);
-      return;
-    }
-
-    // Pick best available locale (prefer id_ID, fall back to device default)
-    final locales = await _stt.locales();
-    String? localeId;
-    for (final l in locales) {
-      if (l.localeId.startsWith('id')) { localeId = l.localeId; break; }
-    }
-
-    setState(() { _listening = true; _searchController.clear(); });
-    await _stt.listen(
-      onResult: (result) {
-        if (!mounted) return;
-        setState(() => _searchController.text = result.recognizedWords);
-        if (result.finalResult) {
-          setState(() => _listening = false);
-          _fetchBeritas(search: result.recognizedWords.trim());
-        }
-      },
-      listenFor: const Duration(seconds: 10),
-      pauseFor: const Duration(seconds: 3),
-      localeId: localeId,
-    );
-  }
 
   @override
   void dispose() {
-    _debounce?.cancel();
-    _stt.stop();
-    _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
     super.dispose();
   }
@@ -189,7 +123,7 @@ class _HomePantiState extends State<HomePanti> {
       case 2:
         return const InventarisPanti();
       case 3:
-        return ProfilePanti(pantiId: widget.pantiId, userId: widget.userId);
+        return const ProfilePanti();
       default:
         return _buildNewsFeed();
     }
@@ -209,17 +143,13 @@ class _HomePantiState extends State<HomePanti> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(color: kPink, width: 2),
-              color: Colors.grey[200],
-              image: _profilePictureUrl != null
-                  ? DecorationImage(
-                      image: NetworkImage(_profilePictureUrl!),
-                      fit: BoxFit.cover,
-                    )
-                  : null,
+              image: const DecorationImage(
+                image: NetworkImage(
+                  'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&q=80',
+                ),
+                fit: BoxFit.cover,
+              ),
             ),
-            child: _profilePictureUrl == null
-                ? const Icon(Icons.home_work_rounded, color: Colors.grey, size: 24)
-                : null,
           ),
           const SizedBox(width: 12),
 
@@ -232,7 +162,7 @@ class _HomePantiState extends State<HomePanti> {
                 borderRadius: BorderRadius.circular(30),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
+                    color: Colors.black.withOpacity(0.06),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -246,14 +176,10 @@ class _HomePantiState extends State<HomePanti> {
                     color: Colors.grey[400],
                     fontSize: 15,
                   ),
-                  prefixIcon: IconButton(
-                    onPressed: _toggleMic,
-                    icon: Icon(
-                      _listening ? Icons.mic_rounded : Icons.mic_none_rounded,
-                      color: _listening ? kPink : Colors.grey[400],
-                      size: 22,
-                    ),
-                    splashRadius: 20,
+                  prefixIcon: Icon(
+                    Icons.mic_none_rounded,
+                    color: Colors.grey[400],
+                    size: 22,
                   ),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(vertical: 13),
@@ -269,33 +195,13 @@ class _HomePantiState extends State<HomePanti> {
   // ─── News Feed ───────────────────────────────────────────────────────────
 
   Widget _buildNewsFeed() {
-    if (_loading) {
-      return const Center(
-        child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation(kPink)),
-      );
-    }
-    if (_error != null) {
-      return Center(
-        child: Text(_error!, style: const TextStyle(color: Colors.grey), textAlign: TextAlign.center),
-      );
-    }
-    if (_beritas.isEmpty) {
-      return Center(
-        child: Text(
-          _searchController.text.trim().isNotEmpty
-              ? 'Tidak ada berita untuk "${_searchController.text.trim()}".'
-              : 'Belum ada berita.',
-          style: const TextStyle(color: Colors.grey),
-          textAlign: TextAlign.center,
-        ),
-      );
-    }
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-      itemCount: _beritas.length,
+      itemCount: _dummyNews.length,
       separatorBuilder: (_, __) => const SizedBox(height: 16),
-      itemBuilder: (context, index) =>
-          _NewsCard(item: _beritas[index], userId: widget.userId),
+      itemBuilder: (context, index) {
+        return _NewsCard(item: _dummyNews[index]);
+      },
     );
   }
 
@@ -315,7 +221,7 @@ class _HomePantiState extends State<HomePanti> {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: kPink.withValues(alpha: 0.4),
+                color: kPink.withOpacity(0.4),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -382,7 +288,7 @@ class _HomePantiState extends State<HomePanti> {
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Icon(
                         icons[index],
-                        color: selected ? Colors.black : Colors.white.withValues(alpha: 0.65),
+                        color: selected ? Colors.black : Colors.white.withOpacity(0.65),
                         size: 26,
                       ),
                     ),
@@ -409,10 +315,9 @@ class _HomePantiState extends State<HomePanti> {
 // ─── News Card ────────────────────────────────────────────────────────────────
 
 class _NewsCard extends StatelessWidget {
-  final BeritaModel item;
-  final int? userId;
+  final NewsItem item;
 
-  const _NewsCard({required this.item, required this.userId});
+  const _NewsCard({required this.item});
 
   @override
   Widget build(BuildContext context) {
@@ -421,17 +326,12 @@ class _NewsCard extends StatelessWidget {
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (context) => BeritaDetailPanti(
-              beritaId: item.id,
-              userId: userId,
               title: item.title,
-              thumbnail: item.thumbnail,
-              pantiProfilePicture: item.pantiProfilePicture,
-              date: item.formattedDate,
+              imageUrl: item.imageUrl,
+              date: item.date,
               authorName: item.authorName,
               pantiName: item.pantiName,
-              body: item.content,
-              upvoteCount: item.upvoteCount,
-              downvoteCount: item.downvoteCount,
+              body: item.body,
             ),
           ),
         );
@@ -442,7 +342,7 @@ class _NewsCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(kRadius),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.07),
+              color: Colors.black.withOpacity(0.07),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -452,70 +352,61 @@ class _NewsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // ── Card Image ────────────────────────────────────────────────
-            AspectRatio(
-              aspectRatio: 16 / 9,
-              child: item.thumbnail != null
-                  ? Image.network(
-                      item.thumbnail!,
-                      fit: BoxFit.cover,
-                      loadingBuilder: (context, child, progress) {
-                        if (progress == null) return child;
-                        return Container(
-                          color: Colors.grey[200],
-                          child: const Center(
-                            child: CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation(kPink),
-                              strokeWidth: 2,
-                            ),
-                          ),
-                        );
-                      },
-                      errorBuilder: (_, __, ___) => Container(
-                        color: Colors.grey[200],
-                        child: const Icon(Icons.broken_image_outlined,
-                            color: Colors.grey, size: 40),
-                      ),
-                    )
-                  : Container(
-                      color: Colors.grey[200],
-                      child: const Icon(Icons.newspaper_rounded,
-                          color: Colors.grey, size: 40),
-                    ),
-            ),
-
-            // ── Card Text Area ────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      item.title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14.5,
-                        color: Color(0xFF1A1A1A),
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+          // ── Card Image ──────────────────────────────────────────────────
+          AspectRatio(
+            aspectRatio: 16 / 9,
+            child: Image.network(
+              item.imageUrl,
+              fit: BoxFit.cover,
+              loadingBuilder: (context, child, progress) {
+                if (progress == null) return child;
+                return Container(
+                  color: Colors.grey[200],
+                  child: const Center(
+                    child: CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation(kPink),
+                      strokeWidth: 2,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    item.formattedDate,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[500],
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                ],
+                );
+              },
+              errorBuilder: (_, __, ___) => Container(
+                color: Colors.grey[200],
+                child: const Icon(Icons.broken_image_outlined, color: Colors.grey, size: 40),
               ),
             ),
-          ],
-        ),
-      ),
-    );
+          ),
+
+          // ── Card Text Area ──────────────────────────────────────────────
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    item.title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.5,
+                      color: Color(0xFF1A1A1A),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  item.date,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey[500],
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),      ),    );
   }
 }

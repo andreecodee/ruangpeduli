@@ -1,5 +1,6 @@
 import 'dart:convert';
-import 'dart:io';
+import 'dart:io' show Platform, SocketException;
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -77,13 +78,26 @@ class AppConfig {
   static const String devIp = '192.168.18.138';
 
   static String get baseUrl {
-    if (Platform.isAndroid) {
-      return 'http://10.0.2.2:8000/api';
+    // Skip Platform checks on web
+    if (kIsWeb) {
+      if (localhostRunUrl.isNotEmpty) {
+        return '$localhostRunUrl/api';
+      }
+      return 'http://localhost:8000/api';
     }
+
+    try {
+      if (Platform.isAndroid) {
+        return 'http://10.0.2.2:8000/api';
+      }
+    } catch (e) {
+      // Platform not available, fall back to localhost
+    }
+
     if (localhostRunUrl.isNotEmpty) {
       return '$localhostRunUrl/api';
     }
-    return 'http://localhost:8000/api'; // iOS Simulator
+    return 'http://localhost:8000/api'; // iOS Simulator or fallback
   }
 }
 
