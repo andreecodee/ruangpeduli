@@ -436,7 +436,7 @@ class AuthApi {
           throw Exception('Gagal mengirim OTP: ${res.body}');
         }
       }
-    } on SocketException catch (e) {
+    } on SocketException {
       throw Exception('Tidak bisa konek ke server');
     }
   }
@@ -469,7 +469,7 @@ class AuthApi {
           throw Exception('Verifikasi email gagal: ${res.body}');
         }
       }
-    } on SocketException catch (e) {
+    } on SocketException {
       throw Exception('Tidak bisa konek ke server');
     }
   }
@@ -503,7 +503,7 @@ class AuthApi {
         }
       }
       return true;
-    } on SocketException catch (e) {
+    } on SocketException {
       throw Exception('Tidak bisa konek ke server');
     }
   }
@@ -536,7 +536,7 @@ class AuthApi {
           throw Exception('Gagal mengubah sandi: ${res.body}');
         }
       }
-    } on SocketException catch (e) {
+    } on SocketException {
       throw Exception('Tidak bisa konek ke server');
     }
   }
@@ -586,7 +586,7 @@ class AuthApi {
       } catch (e) {
         throw Exception('Respon server tidak valid: ${res.body}');
       }
-    } on SocketException catch (e) {
+    } on SocketException {
       throw Exception('Tidak bisa konek ke server');
     }
   }
@@ -634,7 +634,7 @@ class AuthApi {
       } catch (e) {
         throw Exception('Respon server tidak valid: ${res.body}');
       }
-    } on SocketException catch (e) {
+    } on SocketException {
       throw Exception('Tidak bisa konek ke server');
     }
   }

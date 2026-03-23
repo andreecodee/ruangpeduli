@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'inventory_panti_stok_plusicon.dart';
+import 'inventory_panti_anggota.dart';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -33,7 +35,6 @@ class _InventarisPantiState extends State<InventarisPanti> {
       ),
     );
   }
-
   // ─── Header ──────────────────────────────────────────────────────────────
 
   Widget _buildHeader() {
@@ -112,12 +113,12 @@ class _InventarisPantiState extends State<InventarisPanti> {
       decoration: BoxDecoration(
         color: kPinkLight,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF1A1A1A), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: kPink.withOpacity(0.12),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: Colors.black.withOpacity(0.15),
+            blurRadius: 16,
+            spreadRadius: 1,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -157,7 +158,7 @@ class _InventarisPantiState extends State<InventarisPanti> {
           Align(
             alignment: Alignment.centerRight,
             child: GestureDetector(
-              onTap: () {},
+              onTap: () => showStokOpsiDialog(context),
               child: Container(
                 width: 40,
                 height: 40,
@@ -182,12 +183,12 @@ class _InventarisPantiState extends State<InventarisPanti> {
       decoration: BoxDecoration(
         color: kPinkLight,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF1A1A1A), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: kPink.withOpacity(0.12),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: Colors.black.withOpacity(0.15),
+            blurRadius: 16,
+            spreadRadius: 1,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -272,7 +273,10 @@ class _InventarisPantiState extends State<InventarisPanti> {
                 child: _SquareCard(
                   label: 'Pegawai',
                   icon: const Icon(Icons.work_rounded, size: 42, color: Color(0xFF1A1A1A)),
-                  onTap: () {},
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const DaftarPegawaiScreen()),
+                  ),
                 ),
               ),
               const SizedBox(width: 14),
@@ -280,7 +284,10 @@ class _InventarisPantiState extends State<InventarisPanti> {
                 child: _SquareCard(
                   label: 'Penghuni',
                   icon: const Icon(Icons.groups_rounded, size: 42, color: Color(0xFF1A1A1A)),
-                  onTap: () {},
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const DaftarPenghuniScreen()),
+                  ),
                 ),
               ),
             ],
@@ -289,6 +296,7 @@ class _InventarisPantiState extends State<InventarisPanti> {
       ),
     );
   }
+
 }
 
 // ─── Square Card ─────────────────────────────────────────────────────────────
