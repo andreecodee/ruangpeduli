@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:ruangpeduliapp/panti/keuangan_panti.dart';
-import 'package:ruangpeduliapp/panti/inventory_panti.dart';
+import 'package:ruangpeduliapp/panti/inventory_panti/inventory_panti.dart';
 import 'package:ruangpeduliapp/panti/profile_panti/profile_panti.dart';
 import 'package:ruangpeduliapp/panti/home_panti/home_berita_panti.dart';
+import 'package:ruangpeduliapp/panti/home_panti/home_beritabaru.dart';
+import 'package:ruangpeduliapp/panti/home_panti/home_ai.dart';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -38,7 +40,8 @@ final List<NewsItem> _dummyNews = [
     imageUrl: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=800&q=80',
     authorName: 'Mawar Lestari',
     pantiName: 'Panti Kasih Mulia',
-    body: 'Sejumlah mahasiswa dari Universitas , bersama komunitas pemuda lokal menggelar kegiatan kerja bakti di Panti Asuhan Kasih Mulia, Tangerang. Acara ini bertujuan untuk menciptakan lingkungan yang bersih, nyaman, serta menumbuhkan semangat kepedulian sosial di kalangan generasi muda.\n\nRangkaian Kegiatan:\nKerja bakti dimulai sejak pukul 07.00 pagi. Para peserta dibagi ke dalam beberapa kelompok dengan tugas berbeda, seperti:\nMembersihkan lingkungan: halaman, taman, dan area bermain anak-anak.\nPerbaikan fasilitas: mengecat dinding ruang belajar, memperbaiki meja dan kursi, serta merapikan kamar tidur.\nDekorasi kreatif: membuat mural edukatif di dinding ruang belajar untuk menambah semangat anak-anak saat belajar.\nInteraksi sosial: mengadakan permainan edukatif, sesi membaca bersama, dan berbagi cerita motivasi.\n\nSelain itu, mahasiswa juga mengadakan mini-workshop tentang kebersihan diri dan pentingnya menjaga lingkungan. Anak-anak panti terlihat antusias mengikuti setiap kegiatan, bahkan beberapa di antaranya ikut membantu para mahasiswa dalam menyelesaikan tugas-tugas ringan.',
+    body:
+        'Sejumlah mahasiswa dari Universitas , bersama komunitas pemuda lokal menggelar kegiatan kerja bakti di Panti Asuhan Kasih Mulia, Tangerang. Acara ini bertujuan untuk menciptakan lingkungan yang bersih, nyaman, serta menumbuhkan semangat kepedulian sosial di kalangan generasi muda.\n\nRangkaian Kegiatan:\nKerja bakti dimulai sejak pukul 07.00 pagi. Para peserta dibagi ke dalam beberapa kelompok dengan tugas berbeda, seperti:\nMembersihkan lingkungan: halaman, taman, dan area bermain anak-anak.\nPerbaikan fasilitas: mengecat dinding ruang belajar, memperbaiki meja dan kursi, serta merapikan kamar tidur.\nDekorasi kreatif: membuat mural edukatif di dinding ruang belajar untuk menambah semangat anak-anak saat belajar.\nInteraksi sosial: mengadakan permainan edukatif, sesi membaca bersama, dan berbagi cerita motivasi.\n\nSelain itu, mahasiswa juga mengadakan mini-workshop tentang kebersihan diri dan pentingnya menjaga lingkungan. Anak-anak panti terlihat antusias mengikuti setiap kegiatan, bahkan beberapa di antaranya ikut membantu para mahasiswa dalam menyelesaikan tugas-tugas ringan.',
   ),
   NewsItem(
     title: 'Kegiatan Sosial Bersama Anak-Anak Panti',
@@ -46,7 +49,8 @@ final List<NewsItem> _dummyNews = [
     imageUrl: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&q=80',
     authorName: 'Budi Santoso',
     pantiName: 'Panti Kasih Mulia',
-    body: 'Program kegiatan sosial memberikan kesempatan kepada anak-anak panti untuk mengasah keterampilan mereka melalui berbagai aktivitas menarik dan edukatif. Kegiatan ini dirancang untuk meningkatkan kepercayaan diri dan kemampuan sosial anak-anak.',
+    body:
+        'Program kegiatan sosial memberikan kesempatan kepada anak-anak panti untuk mengasah keterampilan mereka melalui berbagai aktivitas menarik dan edukatif. Kegiatan ini dirancang untuk meningkatkan kepercayaan diri dan kemampuan sosial anak-anak.',
   ),
   NewsItem(
     title: 'Donasi Buku untuk Perpustakaan Panti',
@@ -54,7 +58,8 @@ final List<NewsItem> _dummyNews = [
     imageUrl: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=800&q=80',
     authorName: 'Siti Nurhaliza',
     pantiName: 'Panti Kasih Mulia',
-    body: 'Sebuah gerakan donasi buku berhasil mengumpulkan ratusan buku untuk perpustakaan panti asuhan di wilayah Tangerang. Koleksi buku mencakup berbagai genre mulai dari cerita anak, dongeng, hingga buku pengetahuan umum yang bermanfaat untuk pengembangan literasi anak-anak panti.',
+    body:
+        'Sebuah gerakan donasi buku berhasil mengumpulkan ratusan buku untuk perpustakaan panti asuhan di wilayah Tangerang. Koleksi buku mencakup berbagai genre mulai dari cerita anak, dongeng, hingga buku pengetahuan umum yang bermanfaat untuk pengembangan literasi anak-anak panti.',
   ),
   NewsItem(
     title: 'Pelatihan Keterampilan untuk Anak Panti',
@@ -62,14 +67,22 @@ final List<NewsItem> _dummyNews = [
     imageUrl: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&q=80',
     authorName: 'Ahmad Rifai',
     pantiName: 'Panti Kasih Mulia',
-    body: 'Program pelatihan keterampilan memberikan kesempatan kepada anak-anak panti untuk belajar berbagai macam keterampilan praktis yang dapat membuka peluang kerja di masa depan. Pelatihan mencakup bidang kerajinan tangan, teknologi dasar, dan keterampilan hidup sehari-hari.',
+    body:
+        'Program pelatihan keterampilan memberikan kesempatan kepada anak-anak panti untuk belajar berbagai macam keterampilan praktis yang dapat membuka peluang kerja di masa depan. Pelatihan mencakup bidang kerajinan tangan, teknologi dasar, dan keterampilan hidup sehari-hari.',
   ),
 ];
 
 // ─── Main Page ───────────────────────────────────────────────────────────────
 
 class HomePanti extends StatefulWidget {
-  const HomePanti({super.key});
+  final int? userId;
+  final int? pantiId;
+
+  const HomePanti({
+    super.key,
+    this.userId,
+    this.pantiId,
+  });
 
   @override
   State<HomePanti> createState() => _HomePantiState();
@@ -93,26 +106,20 @@ class _HomePantiState extends State<HomePanti> {
         bottom: false,
         child: Column(
           children: [
-            // ── App Bar (only for home) ──────────────────────────────────────
             if (_selectedIndex == 0) _buildAppBar(),
-            // ── Content based on selected tab ────────────────────────────────
             Expanded(
               child: _buildContent(),
             ),
           ],
         ),
       ),
-
-      // ── FAB ──────────────────────────────────────────────────────────────
       floatingActionButton: _buildFAB(),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-
-      // ── Bottom Nav ───────────────────────────────────────────────────────
       bottomNavigationBar: _buildBottomNav(),
     );
   }
 
-  // ─── Content Builder based on selected index ─────────────────────────────
+  // ─── Content Builder ─────────────────────────────────────────────────────
 
   Widget _buildContent() {
     switch (_selectedIndex) {
@@ -136,7 +143,6 @@ class _HomePantiState extends State<HomePanti> {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Row(
         children: [
-          // Profile avatar
           Container(
             width: 46,
             height: 46,
@@ -152,8 +158,6 @@ class _HomePantiState extends State<HomePanti> {
             ),
           ),
           const SizedBox(width: 12),
-
-          // Search bar
           Expanded(
             child: Container(
               height: 46,
@@ -172,15 +176,8 @@ class _HomePantiState extends State<HomePanti> {
                 controller: _searchController,
                 decoration: InputDecoration(
                   hintText: 'Search',
-                  hintStyle: TextStyle(
-                    color: Colors.grey[400],
-                    fontSize: 15,
-                  ),
-                  prefixIcon: Icon(
-                    Icons.mic_none_rounded,
-                    color: Colors.grey[400],
-                    size: 22,
-                  ),
+                  hintStyle: TextStyle(color: Colors.grey[400], fontSize: 15),
+                  prefixIcon: Icon(Icons.mic_none_rounded, color: Colors.grey[400], size: 22),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(vertical: 13),
                 ),
@@ -200,7 +197,10 @@ class _HomePantiState extends State<HomePanti> {
       itemCount: _dummyNews.length,
       separatorBuilder: (_, __) => const SizedBox(height: 16),
       itemBuilder: (context, index) {
-        return _NewsCard(item: _dummyNews[index]);
+        return _NewsCard(
+          item: _dummyNews[index],
+          userId: widget.userId, // ✅ accessed from StatefulWidget state, not _NewsCard
+        );
       },
     );
   }
@@ -212,34 +212,40 @@ class _HomePantiState extends State<HomePanti> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        // AI secondary button (placeholder — full impl later)
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: kPink,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: kPink.withOpacity(0.4),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: const Center(
-            child: Icon(
-              Icons.auto_awesome_rounded,
-              color: Colors.white,
-              size: 22,
+        GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const HomeAIPanti()),
+            );
+          },
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: kPink,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: kPink.withOpacity(0.4),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: const Center(
+              child: Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 22),
             ),
           ),
         ),
         const SizedBox(height: 12),
-
-        // Main + FAB
         FloatingActionButton(
-          onPressed: () {},
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const BeritaBaruPanti()),
+            );
+          },
           backgroundColor: Colors.white,
           elevation: 4,
           shape: const CircleBorder(),
@@ -263,11 +269,7 @@ class _HomePantiState extends State<HomePanti> {
       decoration: const BoxDecoration(
         color: kPink,
         boxShadow: [
-          BoxShadow(
-            color: Color(0x30F28C9F),
-            blurRadius: 20,
-            offset: Offset(0, -4),
-          ),
+          BoxShadow(color: Color(0x30F28C9F), blurRadius: 20, offset: Offset(0, -4)),
         ],
       ),
       child: SafeArea(
@@ -316,8 +318,12 @@ class _HomePantiState extends State<HomePanti> {
 
 class _NewsCard extends StatelessWidget {
   final NewsItem item;
+  final int? userId; // ✅ userId is a field on _NewsCard, not accessed via widget.*
 
-  const _NewsCard({required this.item});
+  const _NewsCard({
+    required this.item,
+    this.userId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -326,16 +332,20 @@ class _NewsCard extends StatelessWidget {
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (context) => BeritaDetailPanti(
+              beritaId: 0,
+              userId: userId, // ✅ use the field directly
               title: item.title,
-              imageUrl: item.imageUrl,
+              thumbnail: item.imageUrl,
               date: item.date,
               authorName: item.authorName,
               pantiName: item.pantiName,
               body: item.body,
+              upvoteCount: 0,
+              downvoteCount: 0,
             ),
           ),
         );
-      },
+      }, // ✅ closing ) for onTap callback, , before next named param
       child: Container(
         decoration: BoxDecoration(
           color: kCardBg,
@@ -352,61 +362,63 @@ class _NewsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-          // ── Card Image ──────────────────────────────────────────────────
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: Image.network(
-              item.imageUrl,
-              fit: BoxFit.cover,
-              loadingBuilder: (context, child, progress) {
-                if (progress == null) return child;
-                return Container(
-                  color: Colors.grey[200],
-                  child: const Center(
-                    child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation(kPink),
-                      strokeWidth: 2,
+            // ── Card Image ────────────────────────────────────────────────
+            AspectRatio(
+              aspectRatio: 16 / 9,
+              child: Image.network(
+                item.imageUrl,
+                fit: BoxFit.cover,
+                loadingBuilder: (context, child, progress) {
+                  if (progress == null) return child;
+                  return Container(
+                    color: Colors.grey[200],
+                    child: const Center(
+                      child: CircularProgressIndicator(
+                        valueColor: AlwaysStoppedAnimation(kPink),
+                        strokeWidth: 2,
+                      ),
                     ),
-                  ),
-                );
-              },
-              errorBuilder: (_, __, ___) => Container(
-                color: Colors.grey[200],
-                child: const Icon(Icons.broken_image_outlined, color: Colors.grey, size: 40),
+                  );
+                },
+                errorBuilder: (_, __, ___) => Container(
+                  color: Colors.grey[200],
+                  child: const Icon(Icons.broken_image_outlined, color: Colors.grey, size: 40),
+                ),
               ),
             ),
-          ),
 
-          // ── Card Text Area ──────────────────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    item.title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14.5,
-                      color: Color(0xFF1A1A1A),
+            // ── Card Text Area ─────────────────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      item.title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14.5,
+                        color: Color(0xFF1A1A1A),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  item.date,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey[500],
-                    fontWeight: FontWeight.w400,
+                  const SizedBox(width: 8),
+                  Text(
+                    item.date,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey[500],
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
-      ),      ),    );
+          ],
+        ),
+      ),
+    );
   }
 }

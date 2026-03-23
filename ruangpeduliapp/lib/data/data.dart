@@ -161,11 +161,19 @@ class AuthApi {
       print('📥 Body: ${res.body}');
 
       if (res.statusCode != 200 && res.statusCode != 201) {
-        final body = jsonDecode(res.body);
-        throw Exception(body['error'] ?? 'Verifikasi gagal');
+        try {
+          final body = jsonDecode(res.body);
+          throw Exception(body['error'] ?? 'Verifikasi gagal');
+        } catch (e) {
+          throw Exception('Verifikasi gagal: ${res.body}');
+        }
       }
 
-      return jsonDecode(res.body) as Map<String, dynamic>;
+      try {
+        return jsonDecode(res.body) as Map<String, dynamic>;
+      } catch (e) {
+        throw Exception('Respon server tidak valid: ${res.body}');
+      }
     } on SocketException catch (e) {
       print('❌ SocketException: $e');
       throw Exception('Tidak bisa konek ke server');
@@ -193,11 +201,19 @@ class AuthApi {
       print('📥 Body: ${res.body}');
 
       if (res.statusCode != 200) {
-        final body = jsonDecode(res.body);
-        throw Exception(body['error'] ?? 'Login gagal');
+        try {
+          final body = jsonDecode(res.body);
+          throw Exception(body['error'] ?? 'Login gagal');
+        } on FormatException {
+          throw Exception('Server tidak merespons dengan benar. Pastikan server Django berjalan di ${AppConfig.baseUrl}');
+        }
       }
 
-      return jsonDecode(res.body) as Map<String, dynamic>;
+      try {
+        return jsonDecode(res.body) as Map<String, dynamic>;
+      } on FormatException {
+        throw Exception('Server tidak merespons dengan benar. Pastikan server Django berjalan di ${AppConfig.baseUrl}');
+      }
     } on SocketException catch (e) {
       print('❌ SocketException: $e');
       throw Exception('Tidak bisa konek ke server');
@@ -289,11 +305,19 @@ class AuthApi {
       print('📥 Body: ${res.body}');
 
       if (res.statusCode != 200) {
-        final body = jsonDecode(res.body);
-        throw Exception(body['error'] ?? 'Google auth gagal');
+        try {
+          final body = jsonDecode(res.body);
+          throw Exception(body['error'] ?? 'Google auth gagal');
+        } on FormatException {
+          throw Exception('Server tidak merespons dengan benar. Pastikan server Django berjalan di ${AppConfig.baseUrl}');
+        }
       }
 
-      return jsonDecode(res.body) as Map<String, dynamic>;
+      try {
+        return jsonDecode(res.body) as Map<String, dynamic>;
+      } on FormatException {
+        throw Exception('Server tidak merespons dengan benar. Pastikan server Django berjalan di ${AppConfig.baseUrl}');
+      }
     } on SocketException {
       throw Exception('Tidak bisa konek ke server');
     }
@@ -340,10 +364,19 @@ class AuthApi {
       print('📥 Body: ${res.body}');
 
       if (res.statusCode != 200 && res.statusCode != 201) {
-        final decoded = jsonDecode(res.body);
-        throw Exception(decoded['error'] ?? 'Registrasi Google gagal');
+        try {
+          final decoded = jsonDecode(res.body);
+          throw Exception(decoded['error'] ?? 'Registrasi Google gagal');
+        } catch (e) {
+          throw Exception('Registrasi Google gagal: ${res.body}');
+        }
       }
-      return jsonDecode(res.body) as Map<String, dynamic>;
+
+      try {
+        return jsonDecode(res.body) as Map<String, dynamic>;
+      } catch (e) {
+        throw Exception('Respon server tidak valid: ${res.body}');
+      }
     } on SocketException {
       throw Exception('Tidak bisa konek ke server');
     }
@@ -379,71 +412,229 @@ class AuthApi {
     }
   }
 
+  // ─── REQUEST EMAIL CHANGE ─────────────────────────────────────────
+  Future<void> requestEmailChange(int userId) async {
+    final url = Uri.parse('$baseUrl/users/$userId/request-email-change/');
+    print('📤 POST $url');
+
+    try {
+      final res = await http
+          .post(url, headers: {'Content-Type': 'application/json'})
+          .timeout(
+            const Duration(seconds: 15),
+            onTimeout: () => throw Exception('Koneksi timeout'),
+          );
+
+      print('📥 Status: ${res.statusCode}');
+      print('📥 Body: ${res.body}');
+
+      if (res.statusCode != 200) {
+        try {
+          final body = jsonDecode(res.body);
+          throw Exception(body['error'] ?? 'Gagal mengirim OTP');
+        } catch (e) {
+          throw Exception('Gagal mengirim OTP: ${res.body}');
+        }
+      }
+    } on SocketException catch (e) {
+      throw Exception('Tidak bisa konek ke server');
+    }
+  }
+
+  // ─── REQUEST NEW EMAIL VERIFY ─────────────────────────────────────
+  Future<void> requestNewEmailVerify(int userId, String otp, String newEmail) async {
+    final url = Uri.parse('$baseUrl/users/$userId/request-new-email-verify/');
+    print('📤 POST $url');
+
+    try {
+      final res = await http
+          .post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'otp': otp, 'new_email': newEmail}),
+          )
+          .timeout(
+            const Duration(seconds: 15),
+            onTimeout: () => throw Exception('Koneksi timeout'),
+          );
+
+      print('📥 Status: ${res.statusCode}');
+      print('📥 Body: ${res.body}');
+
+      if (res.statusCode != 200) {
+        try {
+          final body = jsonDecode(res.body);
+          throw Exception(body['error'] ?? 'Verifikasi email gagal');
+        } catch (e) {
+          throw Exception('Verifikasi email gagal: ${res.body}');
+        }
+      }
+    } on SocketException catch (e) {
+      throw Exception('Tidak bisa konek ke server');
+    }
+  }
+
+  // ─── CONFIRM EMAIL CHANGE ────────────────────────────────────────
+  Future<bool> confirmEmailChange(int userId, String otp, String newEmail) async {
+    final url = Uri.parse('$baseUrl/users/$userId/confirm-email-change/');
+    print('📤 POST $url');
+
+    try {
+      final res = await http
+          .post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'otp': otp, 'new_email': newEmail}),
+          )
+          .timeout(
+            const Duration(seconds: 15),
+            onTimeout: () => throw Exception('Koneksi timeout'),
+          );
+
+      print('📥 Status: ${res.statusCode}');
+      print('📥 Body: ${res.body}');
+
+      if (res.statusCode != 200) {
+        try {
+          final body = jsonDecode(res.body);
+          throw Exception(body['error'] ?? 'Konfirmasi gagal');
+        } catch (e) {
+          throw Exception('Konfirmasi gagal: ${res.body}');
+        }
+      }
+      return true;
+    } on SocketException catch (e) {
+      throw Exception('Tidak bisa konek ke server');
+    }
+  }
+
   // ─── CHANGE PASSWORD ──────────────────────────────────────────────
   Future<void> changePassword(int userId, String currentPassword, String newPassword) async {
-    final url = Uri.parse('$baseUrl/change-password/');
+    final url = Uri.parse('$baseUrl/users/$userId/change-password/');
+    print('📤 POST $url');
+
     try {
       final res = await http
-          .post(url,
-              headers: {'Content-Type': 'application/json'},
-              body: jsonEncode({'user_id': userId, 'current_password': currentPassword, 'new_password': newPassword}))
-          .timeout(const Duration(seconds: 15), onTimeout: () => throw Exception('Koneksi timeout'));
-      final body = jsonDecode(res.body);
-      if (res.statusCode != 200) throw Exception(body['error'] ?? 'Gagal mengubah kata sandi');
-    } on SocketException {
+          .post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'current_password': currentPassword, 'new_password': newPassword}),
+          )
+          .timeout(
+            const Duration(seconds: 15),
+            onTimeout: () => throw Exception('Koneksi timeout'),
+          );
+
+      print('📥 Status: ${res.statusCode}');
+      print('📥 Body: ${res.body}');
+
+      if (res.statusCode != 200) {
+        try {
+          final body = jsonDecode(res.body);
+          throw Exception(body['error'] ?? 'Gagal mengubah sandi');
+        } catch (e) {
+          throw Exception('Gagal mengubah sandi: ${res.body}');
+        }
+      }
+    } on SocketException catch (e) {
       throw Exception('Tidak bisa konek ke server');
     }
   }
 
-  // ─── REQUEST EMAIL CHANGE (step 1) ───────────────────────────────
-  /// Sends OTP to user's CURRENT email. Returns the email OTP was sent to.
-  Future<String> requestEmailChange(int userId) async {
-    final url = Uri.parse('$baseUrl/request-email-change/');
+  // ─── FILL DATA PANTI ──────────────────────────────────────────────
+  Future<Map<String, dynamic>> fillDataPanti({
+    required int pendingId,
+    required String username,
+    required String namaPanti,
+    required String alamatPanti,
+    required String nomorPanti,
+  }) async {
+    final url = Uri.parse('$baseUrl/pending/$pendingId/fill-data-panti/');
+    print('📤 POST $url');
+
     try {
       final res = await http
-          .post(url, headers: {'Content-Type': 'application/json'}, body: jsonEncode({'user_id': userId}))
-          .timeout(const Duration(seconds: 15), onTimeout: () => throw Exception('Koneksi timeout'));
-      final body = jsonDecode(res.body);
-      if (res.statusCode != 200) throw Exception(body['error'] ?? 'Gagal mengirim OTP');
-      return body['sent_to'] as String;
-    } on SocketException {
+          .post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'username': username,
+              'nama_panti': namaPanti,
+              'alamat_panti': alamatPanti,
+              'nomor_panti': nomorPanti,
+            }),
+          )
+          .timeout(
+            const Duration(seconds: 15),
+            onTimeout: () => throw Exception('Koneksi timeout'),
+          );
+
+      print('📥 Status: ${res.statusCode}');
+      print('📥 Body: ${res.body}');
+
+      if (res.statusCode != 200 && res.statusCode != 201) {
+        try {
+          final body = jsonDecode(res.body);
+          throw Exception(body['error'] ?? 'Gagal menyimpan data panti');
+        } catch (e) {
+          throw Exception('Gagal menyimpan data panti: ${res.body}');
+        }
+      }
+
+      try {
+        return jsonDecode(res.body) as Map<String, dynamic>;
+      } catch (e) {
+        throw Exception('Respon server tidak valid: ${res.body}');
+      }
+    } on SocketException catch (e) {
       throw Exception('Tidak bisa konek ke server');
     }
   }
 
-  // ─── REQUEST NEW EMAIL VERIFY (step 3) ───────────────────────────
-  /// Verifies current email OTP, then sends OTP to NEW email.
-  /// Returns the new email OTP was sent to.
-  Future<String> requestNewEmailVerify(int userId, String otpCurrent, String newEmail) async {
-    final url = Uri.parse('$baseUrl/request-new-email-verify/');
-    try {
-      final res = await http
-          .post(url,
-              headers: {'Content-Type': 'application/json'},
-              body: jsonEncode({'user_id': userId, 'otp_current': otpCurrent, 'new_email': newEmail}))
-          .timeout(const Duration(seconds: 15), onTimeout: () => throw Exception('Koneksi timeout'));
-      final body = jsonDecode(res.body);
-      if (res.statusCode != 200) throw Exception(body['error'] ?? 'Gagal mengirim OTP ke email baru');
-      return body['sent_to'] as String;
-    } on SocketException {
-      throw Exception('Tidak bisa konek ke server');
-    }
-  }
+  // ─── FILL DATA MASYARAKAT ─────────────────────────────────────────
+  Future<Map<String, dynamic>> fillDataMasyarakat({
+    required int pendingId,
+    required String username,
+    required String namaPengguna,
+    required String alamat,
+  }) async {
+    final url = Uri.parse('$baseUrl/pending/$pendingId/fill-data-masyarakat/');
+    print('📤 POST $url');
 
-  // ─── CONFIRM EMAIL CHANGE (step 4) ───────────────────────────────
-  /// Verifies new email OTP and saves the new email. Returns the new email.
-  Future<String> confirmEmailChange(int userId, String otpNew, String newEmail) async {
-    final url = Uri.parse('$baseUrl/confirm-email-change/');
     try {
       final res = await http
-          .post(url,
-              headers: {'Content-Type': 'application/json'},
-              body: jsonEncode({'user_id': userId, 'otp_new': otpNew, 'new_email': newEmail}))
-          .timeout(const Duration(seconds: 15), onTimeout: () => throw Exception('Koneksi timeout'));
-      final body = jsonDecode(res.body);
-      if (res.statusCode != 200) throw Exception(body['error'] ?? 'Gagal mengubah email');
-      return body['new_email'] as String;
-    } on SocketException {
+          .post(
+            url,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'username': username,
+              'nama_pengguna': namaPengguna,
+              'alamat': alamat,
+            }),
+          )
+          .timeout(
+            const Duration(seconds: 15),
+            onTimeout: () => throw Exception('Koneksi timeout'),
+          );
+
+      print('📥 Status: ${res.statusCode}');
+      print('📥 Body: ${res.body}');
+
+      if (res.statusCode != 200 && res.statusCode != 201) {
+        try {
+          final body = jsonDecode(res.body);
+          throw Exception(body['error'] ?? 'Gagal menyimpan data masyarakat');
+        } catch (e) {
+          throw Exception('Gagal menyimpan data masyarakat: ${res.body}');
+        }
+      }
+
+      try {
+        return jsonDecode(res.body) as Map<String, dynamic>;
+      } catch (e) {
+        throw Exception('Respon server tidak valid: ${res.body}');
+      }
+    } on SocketException catch (e) {
       throw Exception('Tidak bisa konek ke server');
     }
   }
